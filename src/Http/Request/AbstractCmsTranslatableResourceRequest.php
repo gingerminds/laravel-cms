@@ -22,6 +22,10 @@ abstract class AbstractCmsTranslatableResourceRequest extends AbstractTranslatab
      */
     abstract protected function routeModel(): ?Model;
 
+    /**
+     * Returns the id of the edited resource's persisted translation for the
+     * given language, or null when there is none.
+     */
     protected function existingTranslationId(int|string $langId): ?int
     {
         $model = $this->routeModel();
@@ -30,6 +34,21 @@ abstract class AbstractCmsTranslatableResourceRequest extends AbstractTranslatab
         $translations = $model?->getAttribute('translations');
 
         return $translations?->firstWhere('language_id', (int) $langId)?->getAttribute('id');
+    }
+
+    /**
+     * Tells whether the edited resource still has a persisted translation
+     * for a language that is absent from the submitted form.
+     */
+    protected function hasPersistedUnsubmittedTranslation(): bool
+    {
+        /** @var Collection<int, Model>|null $translations */
+        $translations = $this->routeModel()?->getAttribute('translations');
+        $submitted    = array_map(intval(...), $this->submittedLanguageIds());
+
+        return (bool) $translations?->contains(
+            fn (Model $translation) => !in_array((int) $translation->getAttribute('language_id'), $submitted, true)
+        );
     }
 
     protected function prepareForValidation(): void
@@ -115,7 +134,7 @@ abstract class AbstractCmsTranslatableResourceRequest extends AbstractTranslatab
      */
     protected function allTranslationRules(): array
     {
-        $rules = [];
+        $rules = $this->translationsPresenceRules();
 
         foreach ($this->submittedLanguageIds() as $langId) {
             $rules = [...$rules, ...$this->translationFieldRules($langId)];

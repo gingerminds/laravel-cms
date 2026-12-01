@@ -37,9 +37,7 @@ class BlockRegistry
      */
     public static function all(): array
     {
-        if (self::$blocks === null) {
-            self::$blocks = self::discover();
-        }
+        self::$blocks ??= self::discover();
 
         return self::$blocks;
     }

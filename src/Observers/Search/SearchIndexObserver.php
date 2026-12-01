@@ -15,11 +15,7 @@ class SearchIndexObserver
 
     public function saved(Model $model): void
     {
-        $resourceKey = $this->indexer->resolveResourceKey($model);
-
-        if (null !== $resourceKey) {
-            $this->indexer->indexModel($resourceKey, $model);
-        }
+        $this->indexer->reindex($model);
     }
 
     public function deleted(Model $model): void

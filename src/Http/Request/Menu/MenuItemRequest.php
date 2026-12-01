@@ -6,14 +6,15 @@ namespace Gingerminds\LaravelCms\Http\Request\Menu;
 
 use Gingerminds\LaravelCore\Http\Requests\FormRequestInterface;
 use Gingerminds\LaravelMultisite\Http\Requests\Concerns\BuildsTranslationAttributesTrait;
-use Gingerminds\LaravelMultisite\Services\Context\SiteContext;
+use Gingerminds\LaravelMultisite\Http\Requests\Concerns\ValidatesTranslationsPresenceTrait;
 use Illuminate\Foundation\Http\FormRequest;
 
 class MenuItemRequest extends FormRequest implements FormRequestInterface
 {
     use BuildsTranslationAttributesTrait;
+    use ValidatesTranslationsPresenceTrait;
 
-    /** @return array<string, list<string>|string> */
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         $rules = [
@@ -24,14 +25,14 @@ class MenuItemRequest extends FormRequest implements FormRequestInterface
             'is_target_blank' => 'required|boolean',
             'is_no_referrer' => 'required|boolean',
             'is_no_opener' => 'required|boolean',
-            'translations' => 'required|array',
+            ...$this->translationsPresenceRules(),
         ];
 
-        $defaultLanguageId = app(SiteContext::class)->site()?->defaultLanguage()->first()?->id;
-
         foreach ($this->input('translations', []) as $langId => $fields) {
+            $isFilled = $this->isTranslationFilled($langId);
+
             foreach ($fields as $field => $value) {
-                if ($langId === $defaultLanguageId && !in_array($field, ['description', 'url'], true)) {
+                if ($isFilled && !in_array($field, ['description', 'url'], true)) {
                     $rules["translations.$langId.$field"] = ['required', 'string'];
                 } else {
                     $rules["translations.$langId.$field"] = ['nullable', 'string'];
