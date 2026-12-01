@@ -8,6 +8,11 @@
             "Gingerminds\\LaravelCms\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Gingerminds\\LaravelCms\\Tests\\": "tests/"
+        }
+    },
     "authors": [
         {
             "name": "Gingerminds"

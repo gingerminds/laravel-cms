@@ -34,7 +34,10 @@ rector:
 
 fix-codestyle: rector phpcs-fixer
 
+test:
+	$(PHP) ./vendor/bin/phpunit
+
 # --------------------------------------
 # Alias pratique
 # --------------------------------------
-.PHONY:  install phpstan phpcs rector phpcs-fixer fix-codestyle
+.PHONY:  install phpstan phpcs rector phpcs-fixer fix-codestyle test
