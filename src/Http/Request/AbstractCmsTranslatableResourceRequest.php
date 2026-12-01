@@ -22,6 +22,10 @@ abstract class AbstractCmsTranslatableResourceRequest extends AbstractTranslatab
      */
     abstract protected function routeModel(): ?Model;
 
+    /**
+     * Returns the id of the edited resource's persisted translation for the
+     * given language, or null when there is none.
+     */
     protected function existingTranslationId(int|string $langId): ?int
     {
         $model = $this->routeModel();
@@ -32,6 +36,10 @@ abstract class AbstractCmsTranslatableResourceRequest extends AbstractTranslatab
         return $translations?->firstWhere('language_id', (int) $langId)?->getAttribute('id');
     }
 
+    /**
+     * Tells whether the edited resource still has a persisted translation
+     * for a language that is absent from the submitted form.
+     */
     protected function hasPersistedUnsubmittedTranslation(): bool
     {
         /** @var Collection<int, Model>|null $translations */
