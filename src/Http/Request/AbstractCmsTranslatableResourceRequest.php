@@ -32,6 +32,17 @@ abstract class AbstractCmsTranslatableResourceRequest extends AbstractTranslatab
         return $translations?->firstWhere('language_id', (int) $langId)?->getAttribute('id');
     }
 
+    protected function hasPersistedUnsubmittedTranslation(): bool
+    {
+        /** @var Collection<int, Model>|null $translations */
+        $translations = $this->routeModel()?->getAttribute('translations');
+        $submitted    = array_map(intval(...), $this->submittedLanguageIds());
+
+        return (bool) $translations?->contains(
+            fn (Model $translation) => !in_array((int) $translation->getAttribute('language_id'), $submitted, true)
+        );
+    }
+
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -115,7 +126,7 @@ abstract class AbstractCmsTranslatableResourceRequest extends AbstractTranslatab
      */
     protected function allTranslationRules(): array
     {
-        $rules = [];
+        $rules = $this->translationsPresenceRules();
 
         foreach ($this->submittedLanguageIds() as $langId) {
             $rules = [...$rules, ...$this->translationFieldRules($langId)];

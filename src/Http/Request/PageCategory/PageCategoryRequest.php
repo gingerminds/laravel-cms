@@ -8,6 +8,7 @@ use Gingerminds\LaravelCms\Models\PageCategory\PageCategory;
 use Gingerminds\LaravelCms\Models\PageCategory\PageCategoryTranslation;
 use Gingerminds\LaravelCore\Http\Requests\FormRequestInterface;
 use Gingerminds\LaravelMultisite\Http\Requests\Concerns\BuildsTranslationAttributesTrait;
+use Gingerminds\LaravelMultisite\Http\Requests\Concerns\ValidatesTranslationsPresenceTrait;
 use Gingerminds\LaravelMultisite\Services\Context\SiteContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,6 +17,7 @@ use Illuminate\Validation\Rules\Unique;
 class PageCategoryRequest extends FormRequest implements FormRequestInterface
 {
     use BuildsTranslationAttributesTrait;
+    use ValidatesTranslationsPresenceTrait;
 
     private const array OPTIONAL_TEXT_FIELDS = ['prefix'];
 
@@ -31,12 +33,11 @@ class PageCategoryRequest extends FormRequest implements FormRequestInterface
             'parent_id' => $this->parentIdRules($siteId, $category),
             'is_unique' => ['nullable', 'boolean'],
             'is_hidden_from_search' => ['nullable', 'boolean'],
+            ...$this->translationsPresenceRules(),
         ];
 
-        $defaultLanguageId = app(SiteContext::class)->site()?->defaultLanguage()->first()?->id;
-
         foreach (array_keys($this->input('translations', [])) as $langId) {
-            $rules = [...$rules, ...$this->translationFieldRules($langId, $defaultLanguageId, $siteId, $category)];
+            $rules = [...$rules, ...$this->translationFieldRules($langId, $siteId, $category)];
         }
 
         return $rules;
@@ -71,14 +72,13 @@ class PageCategoryRequest extends FormRequest implements FormRequestInterface
      */
     private function translationFieldRules(
         int|string $langId,
-        ?int $defaultLanguageId,
         ?int $siteId,
         ?PageCategory $category
     ): array {
         $rules = [];
 
         foreach ($this->input("translations.$langId", []) as $field => $value) {
-            $fieldRules = $this->requiredOrNullableRule($langId, $defaultLanguageId, (string) $field);
+            $fieldRules = $this->requiredOrNullableRule($langId, (string) $field);
 
             if ($field === 'prefix') {
                 $fieldRules[] = $this->uniquePrefixRule($langId, $siteId, $category);
@@ -93,11 +93,9 @@ class PageCategoryRequest extends FormRequest implements FormRequestInterface
     /**
      * @return array<string>
      */
-    private function requiredOrNullableRule(int|string $langId, ?int $defaultLanguageId, string $field): array
+    private function requiredOrNullableRule(int|string $langId, string $field): array
     {
-        $isDefaultLanguage = (string) $langId === (string) $defaultLanguageId;
-
-        if ($isDefaultLanguage && !in_array($field, self::OPTIONAL_TEXT_FIELDS, true)) {
+        if ($this->isTranslationFilled($langId) && !in_array($field, self::OPTIONAL_TEXT_FIELDS, true)) {
             return ['required', 'string'];
         }
 

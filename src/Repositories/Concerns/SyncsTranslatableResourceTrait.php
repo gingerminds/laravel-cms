@@ -108,7 +108,7 @@ trait SyncsTranslatableResourceTrait
         // trait is written against.
         $status = $resource->getAttribute('status');
 
-        if ($requestedStatus === null || $requestedStatus === get_class($status)) {
+        if ($requestedStatus === null || $requestedStatus === $status::class) {
             $resource->save();
 
             return;

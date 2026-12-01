@@ -17,7 +17,7 @@
         "php": "^8.4",
         "gingerminds/laravel-core": "^4.9",
         "gingerminds/laravel-media-manager": "^6.4",
-        "gingerminds/laravel-multisite": "^2.12"
+        "gingerminds/laravel-multisite": "^2.13"
     },
     "config": {
         "platform": {

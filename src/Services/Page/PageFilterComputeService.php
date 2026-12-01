@@ -62,7 +62,7 @@ class PageFilterComputeService
         $activeFilters = (array) request()->query('filters', []);
         $selectedRaw   = $activeFilters['status'] ?? null;
         $selectedCodes = match (true) {
-            is_array($selectedRaw) => array_map('strval', $selectedRaw),
+            is_array($selectedRaw) => array_map(strval(...), $selectedRaw),
             $selectedRaw !== null => [(string) $selectedRaw],
             default => [],
         };

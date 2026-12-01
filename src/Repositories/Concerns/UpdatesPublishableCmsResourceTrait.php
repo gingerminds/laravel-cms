@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Gingerminds\LaravelCms\Repositories\Concerns;
 
+use Gingerminds\LaravelCms\Services\Search\SearchIndexer;
 use Gingerminds\LaravelCore\Http\Requests\FormRequestInterface;
 use Gingerminds\LaravelMultisite\Models\Trait\SyncsTranslationsInterface;
 use Gingerminds\LaravelMultisite\Services\Context\SiteContext;
@@ -39,5 +40,9 @@ trait UpdatesPublishableCmsResourceTrait
         $resourceModel->syncTranslations(
             $this->prepareTranslations($request, $resourceModel)
         );
+
+        // The owner's save() above indexed the pre-sync translations.
+        $resourceModel->load('translations');
+        app(SearchIndexer::class)->reindex($resourceModel);
     }
 }

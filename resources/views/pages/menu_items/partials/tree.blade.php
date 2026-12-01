@@ -16,7 +16,7 @@
                             <i class="bi bi-arrow-return-right"></i>
                         </span>
                     @endif
-                    <span class="fw-medium">{{ $item->currentTranslation?->name ?? $item->code }}</span>
+                    <span class="fw-medium">{{ $item->displayTranslation()?->name ?? $item->code }}</span>
                     @if(!$item->is_active)
                         <span class="badge bg-danger-subtle text-danger">@lang('gingerminds-core::translation.form.inactive')</span>
                     @endif
@@ -44,7 +44,7 @@
                             data-bs-toggle="modal"
                             data-bs-target="#removeModal"
                             data-model="@lang('gingerminds-cms::translation.menu_items.name_s')"
-                            data-remove-name="{{ $item->currentTranslation?->name ?? $item->id }}"
+                            data-remove-name="{{ $item->displayTranslation()?->name ?? $item->id }}"
                             data-destroy-url="{{ route('gingerminds-cms.menu_items.destroy', ['menu' => $menu->id, 'menuItem' => $item->id]) }}"
                             title="@lang('gingerminds-core::translation.action.remove')">
                         <i class="bi bi-trash"></i>

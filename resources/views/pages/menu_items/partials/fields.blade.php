@@ -58,7 +58,7 @@
                                 value="{{ $menuItemOption->id }}"
                                 {{ (int)$selectedParentId === (int)$menuItemOption->id ? 'selected' : '' }}
                         >
-                            {{ $menuItemOption->currentTranslation?->name }}
+                            {{ $menuItemOption->displayTranslation()?->name }}
                         </option>
                     @endforeach
                 </x-gingerminds-core::form.inputs.select>
