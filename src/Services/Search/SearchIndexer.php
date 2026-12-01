@@ -145,6 +145,18 @@ class SearchIndexer
         );
     }
 
+    /**
+     * Indexes a model under its registered resource key, if it has one.
+     */
+    public function reindex(Model $model): void
+    {
+        $resourceKey = $this->resolveResourceKey($model);
+
+        if (null !== $resourceKey) {
+            $this->indexModel($resourceKey, $model);
+        }
+    }
+
     public function resolveResourceKey(Model $model): ?string
     {
         foreach ((array) config('gingerminds-cms.search_resources', []) as $key => $definition) {

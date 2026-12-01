@@ -13,7 +13,7 @@
             ['label' => __('gingerminds-cms::translation.menu_items.name_p'), 'url' => route('gingerminds-cms.menu_items.index', [
                 'menu' => $menuItem->menu_id
 ])],
-            ['label' => $menuItem->currentTranslation?->name, 'active' => true],
+            ['label' => $menuItem->displayTranslation()?->name, 'active' => true],
         ]"
     />
 @endsection
