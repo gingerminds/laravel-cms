@@ -32,7 +32,7 @@ class PermissionSeeder extends Seeder
         Permission::updateOrCreate(['name' => 'edit page_categories', 'guard_name' => 'web']);
         Permission::updateOrCreate(['name' => 'delete page_categories', 'guard_name' => 'web']);
 
-        $this->command->info('Permissions table seeded!');
+        $this->command?->info('Permissions table seeded!');
         // updateOrCreate roles and assign existing permissions
     }
 }
