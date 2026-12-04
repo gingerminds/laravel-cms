@@ -104,7 +104,7 @@ class PageBlockController extends AbstractController
         $this->authorize('update', ResourceResolver::model('page'));
 
         $submitted = $request->validate([
-            'blocks'        => ['present', 'array'],
+            'blocks' => ['present', 'array'],
             'blocks.*.type' => ['required', 'string'],
             'blocks.*.data' => ['nullable', 'array'],
         ])['blocks'];

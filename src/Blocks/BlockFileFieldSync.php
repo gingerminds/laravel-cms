@@ -133,9 +133,9 @@ class BlockFileFieldSync
     private static function duplicateFields(array $fields, array $data): array
     {
         foreach ($fields as $field) {
-            $name = $field['name'];
-            $type = $field['type'] ?? null;
-            $value = $data[$name] ?? null;
+            $name  = $field['name'];
+            $type  = $field['type'] ?? null;
+            $value = $data[$name]   ?? null;
 
             if ($type === 'file' && is_string($value) && $value !== '') {
                 $data[$name] = self::duplicateFile($value);
@@ -169,11 +169,11 @@ class BlockFileFieldSync
         }
 
         $copy = File::create([
-            'disk'          => $source->disk,
-            'path'          => $newPath,
-            'mime_type'     => $source->mime_type,
+            'disk' => $source->disk,
+            'path' => $newPath,
+            'mime_type' => $source->mime_type,
             'original_name' => $source->original_name,
-            'size'          => $source->size,
+            'size' => $source->size,
         ]);
 
         return (string) $copy->getKey();
