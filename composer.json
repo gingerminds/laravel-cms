@@ -21,8 +21,8 @@
     "require": {
         "php": "^8.4",
         "gingerminds/laravel-core": "^5.0",
-        "gingerminds/laravel-media-manager": "^6.4",
-        "gingerminds/laravel-multisite": "^2.13"
+        "gingerminds/laravel-media-manager": "^7.0",
+        "gingerminds/laravel-multisite": "^3.0"
     },
     "config": {
         "platform": {
